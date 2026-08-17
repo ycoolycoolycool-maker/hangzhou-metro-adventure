@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#f3efe3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="随机出发">
+  <title>随机出发 · 杭州地铁探险</title>
+  <style>
+    :root{--paper:#f3efe3;--ink:#111;--red:#df2d23;--blue:#1455c0;--yellow:#f3c51d;--white:#fffdf5;--muted:#726f67;--green:#167a54;--line:3px solid var(--ink);--shadow:5px 5px 0 var(--ink);color-scheme:light}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:"Arial Narrow","Helvetica Neue",Arial,"PingFang SC","Noto Sans CJK SC",sans-serif}
+    body{min-height:100svh;overflow-x:hidden}
+    button,input{font:inherit;color:inherit}
+    button{border:0;cursor:pointer}
+    .app{width:min(100%,700px);min-height:100svh;margin:auto;padding:env(safe-area-inset-top) 0 calc(86px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
+    .top-grid{height:78px;border-bottom:var(--line);display:grid;grid-template-columns:1.45fr .55fr .8fr;background:var(--white)}
+    .top-grid>*{border-right:var(--line)}.top-grid>*:last-child{border-right:0}
+    .top-brand{padding:11px 14px;display:flex;flex-direction:column;justify-content:center;font-weight:900;line-height:.92;letter-spacing:-1.3px;font-size:23px}
+    .top-brand small{font-size:9px;letter-spacing:1.8px;margin-top:7px}
+    .block-blue{background:var(--blue)}.block-yellow{background:var(--yellow);position:relative}
+    .block-yellow:after{content:"";position:absolute;width:17px;height:17px;background:var(--red);right:9px;bottom:9px;border:2px solid var(--ink)}
+    main{padding:20px 16px 26px}
+    .view{display:none;animation:viewIn .22s ease}.view.active{display:block}@keyframes viewIn{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+    .kicker{display:flex;align-items:center;gap:8px;text-transform:uppercase;font-weight:900;font-size:11px;letter-spacing:2px;margin-bottom:9px}.kicker:before{content:"";width:17px;height:17px;background:var(--red);border:2px solid var(--ink)}
+    h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,11vw,68px);line-height:.89;letter-spacing:-3px;font-weight:950}h2{font-size:33px;line-height:.95;letter-spacing:-1.7px}h3{font-size:18px}
+    .lead{font-size:14px;line-height:1.55;margin:12px 0 18px;max-width:420px}
+    .hero-grid{border:var(--line);display:grid;grid-template-columns:1fr 74px;min-height:210px;background:var(--white);box-shadow:var(--shadow);margin-bottom:20px}
+    .hero-copy{padding:22px 17px;display:flex;flex-direction:column;justify-content:space-between}
+    .hero-side{border-left:var(--line);display:grid;grid-template-rows:1fr .7fr 1fr}.hero-side>*{border-bottom:var(--line)}.hero-side>*:last-child{border-bottom:0}.hero-side .r{background:var(--red)}.hero-side .y{background:var(--yellow)}.hero-side .b{background:var(--blue)}
+    .draw-btn{width:100%;min-height:78px;border:var(--line);background:var(--red);color:#fff;font-size:26px;font-weight:950;letter-spacing:-1px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;padding:0 18px;transition:.12s}
+    .draw-btn:active,.hard-btn:active,.station-tile:active{box-shadow:1px 1px 0 var(--ink);transform:translate(4px,4px)}.draw-btn .arrow{font-size:35px;line-height:1}
+    .mini-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:15px}.mini-btn{min-height:49px;background:var(--white);border:var(--line);font-size:12px;font-weight:900;letter-spacing:.3px;padding:8px}.mini-btn.active{background:var(--yellow)}
+    .status-strip{margin-top:17px;border-top:var(--line);border-bottom:var(--line);padding:11px 1px;display:flex;justify-content:space-between;font-size:11px;font-weight:800}.status-strip span:last-child{color:var(--muted)}
+    .bottom-nav{position:fixed;z-index:30;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,700px);height:calc(70px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--white);border-top:var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
+    .nav-btn{background:var(--white);border-right:var(--line);font-size:11px;font-weight:950;letter-spacing:.5px;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center}.nav-btn:last-child{border-right:0}.nav-btn.active{background:var(--yellow)}.nav-icon{font-size:22px;line-height:1}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px}.count-box{border:var(--line);background:var(--yellow);padding:8px 10px;font-weight:950;font-size:13px}
+    .progress-frame{height:19px;border:var(--line);background:var(--white);margin:13px 0 18px}.progress-fill{height:100%;width:0;background:var(--blue);border-right:2px solid var(--ink);transition:width .35s ease}
+    .search-wrap{display:flex;border:var(--line);height:52px;background:var(--white);box-shadow:4px 4px 0 var(--ink);margin-bottom:16px}.search-wrap label{width:48px;border-right:var(--line);display:grid;place-items:center;font-size:20px;background:var(--blue);color:#fff}.search-wrap input{min-width:0;flex:1;border:0;outline:0;background:transparent;padding:0 13px;font-weight:800;font-size:16px}.search-wrap input::placeholder{color:#888}
+    .line-chips{display:flex;gap:8px;overflow:auto;padding:2px 2px 10px;scrollbar-width:none}.line-chips::-webkit-scrollbar{display:none}.chip{white-space:nowrap;border:2px solid var(--ink);background:var(--white);padding:7px 11px;font-size:11px;font-weight:900}.chip.active{background:var(--ink);color:#fff}
+    .gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:7px}.station-tile{position:relative;min-height:116px;text-align:left;padding:13px 12px 39px;border:var(--line);background:#dedbd2;box-shadow:3px 3px 0 var(--ink);overflow:hidden}.station-tile.visited{background:var(--yellow)}.station-tile.visited:nth-child(3n+2){background:var(--red);color:#fff}.station-tile.visited:nth-child(3n){background:var(--blue);color:#fff}.station-tile h3{font-size:18px;line-height:1.05;margin-bottom:7px}.station-tile .num{position:absolute;right:9px;top:6px;font-size:28px;font-weight:950;opacity:.13}.line-badges{display:flex;flex-wrap:wrap;gap:4px}.line-badge{font-size:9px;font-weight:950;border:1.5px solid currentColor;padding:3px 5px;background:rgba(255,255,255,.16)}.tile-action{position:absolute;bottom:0;left:0;right:0;border-top:2px solid var(--ink);min-height:30px;padding:6px 10px;font-size:10px;font-weight:950;background:rgba(255,255,255,.68);color:var(--ink)}
+    .empty{grid-column:1/-1;border:var(--line);padding:25px;text-align:center;background:var(--white);font-weight:900}
+    .line-progress-list{display:grid;gap:8px;margin:12px 0 20px}.line-progress{border:2px solid var(--ink);display:grid;grid-template-columns:58px 1fr 49px;min-height:35px;background:var(--white);align-items:center}.line-progress>span{font-size:11px;font-weight:950;padding:0 8px}.line-progress>span:last-child{text-align:right}.line-progress-track{height:100%;border-left:2px solid var(--ink);border-right:2px solid var(--ink);position:relative}.line-progress-track i{display:block;height:100%;background:var(--red)}
+    .history-list{display:grid;gap:11px}.history-item{display:grid;grid-template-columns:55px 1fr auto;border:var(--line);background:var(--white);min-height:79px;box-shadow:3px 3px 0 var(--ink)}.history-index{display:grid;place-items:center;background:var(--blue);color:#fff;border-right:var(--line);font-weight:950;font-size:20px}.history-copy{padding:10px 12px}.history-copy h3{margin-bottom:5px}.history-copy p{font-size:10px;color:var(--muted);font-weight:800}.map-small{border-left:var(--line);background:var(--yellow);font-weight:950;width:57px;font-size:11px}.history-empty{border:var(--line);background:var(--white);padding:33px 19px;text-align:center;box-shadow:var(--shadow)}.history-empty strong{display:block;font-size:23px;margin-bottom:8px}.history-empty p{font-size:12px;line-height:1.5}
+    .danger-zone{margin-top:25px;border-top:var(--line);padding-top:13px}.danger-btn{background:transparent;text-decoration:underline;font-size:11px;font-weight:900;padding:8px 0;color:#7e241e}
+    .modal{position:fixed;z-index:100;inset:0;background:rgba(17,17,17,.72);display:none;align-items:flex-end;justify-content:center;padding-top:30px}.modal.open{display:flex}.sheet{width:min(100%,700px);max-height:calc(100svh - 25px);overflow:auto;background:var(--paper);border:var(--line);border-bottom:0;padding:0 16px calc(22px + env(safe-area-inset-bottom));animation:sheetUp .25s ease}@keyframes sheetUp{from{transform:translateY(35%)}to{transform:none}}
+    .sheet-grid{height:44px;margin:0 -16px 18px;border-bottom:var(--line);display:grid;grid-template-columns:1fr 72px 48px}.sheet-grid>*{border-right:var(--line)}.sheet-grid>*:last-child{border-right:0}.sheet-grid .r{background:var(--red)}.sheet-grid .b{background:var(--blue)}.sheet-close{background:var(--yellow);font-size:25px;font-weight:700}
+    .result-label{font-weight:950;font-size:10px;letter-spacing:2.5px;margin-bottom:7px}.result-name{font-size:clamp(45px,15vw,80px);font-weight:950;letter-spacing:-4px;line-height:.86;overflow-wrap:anywhere}.result-lines{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0}.result-lines .line-badge{font-size:12px;background:var(--white);border:2px solid var(--ink);padding:6px 8px}.prompt-card{border:var(--line);background:var(--yellow);padding:13px 14px;margin:14px 0 17px;font-weight:850;font-size:14px;line-height:1.45}.action-stack{display:grid;gap:10px}.hard-btn{min-height:56px;border:var(--line);box-shadow:4px 4px 0 var(--ink);font-weight:950;font-size:16px;padding:10px 14px;background:var(--white);transition:.12s}.hard-btn.primary{background:var(--red);color:#fff}.hard-btn.map{background:var(--blue);color:#fff}.hard-btn.yellow{background:var(--yellow);color:var(--ink)}
+    .draw-animation{height:160px;border:var(--line);display:none;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);background:var(--white);margin-bottom:15px;overflow:hidden}.draw-animation.play{display:grid}.draw-animation i{border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);animation:flash .42s infinite alternate}.draw-animation i:nth-child(3n){background:var(--red);animation-delay:.08s}.draw-animation i:nth-child(3n+1){background:var(--blue);animation-delay:.16s}.draw-animation i:nth-child(3n+2){background:var(--yellow);animation-delay:.24s}@keyframes flash{to{transform:scale(.65);background:var(--white)}}
+    .filter-list{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 20px}.filter-option{border:var(--line);background:var(--white);padding:12px 10px;display:flex;align-items:center;gap:9px;font-weight:950;font-size:13px}.filter-option.selected{background:var(--yellow)}.fake-check{width:18px;height:18px;border:2px solid var(--ink);display:grid;place-items:center;background:var(--white)}.selected .fake-check:after{content:"";width:8px;height:8px;background:var(--red)}
+    .toggle-row{border-top:var(--line);border-bottom:var(--line);padding:12px 1px;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px;margin-bottom:17px}.switch{width:51px;height:28px;border:2px solid var(--ink);background:var(--white);position:relative}.switch:after{content:"";position:absolute;width:18px;height:18px;background:var(--ink);top:3px;left:4px;transition:.18s}.switch.on{background:var(--blue)}.switch.on:after{left:25px;background:#fff}
+    .toast{position:fixed;z-index:200;left:50%;bottom:calc(83px + env(safe-area-inset-bottom));transform:translate(-50%,20px);width:max-content;max-width:calc(100% - 36px);padding:11px 16px;background:var(--ink);color:#fff;border:2px solid #fff;font-weight:900;font-size:12px;opacity:0;pointer-events:none;transition:.22s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .confetti{position:fixed;z-index:199;pointer-events:none;width:13px;height:22px;top:45%;left:50%;animation:burst .8s ease-out forwards}@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(min-width:560px){main{padding-left:28px;padding-right:28px}.gallery-grid{grid-template-columns:repeat(3,1fr)}.sheet{padding-left:28px;padding-right:28px}.sheet-grid{margin-left:-28px;margin-right:-28px}.hero-grid{min-height:245px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top-grid" aria-label="随机出发">
+    <div class="top-brand">RANDOM<br>HANGZHOU<small>METRO ADVENTURE / 2026</small></div>
+    <div class="block-blue"></div><div class="block-yellow"></div>
+  </header>
+  <main>
+    <section class="view active" id="view-draw" aria-labelledby="draw-title">
+      <div class="hero-grid">
+        <div class="hero-copy"><div><div class="kicker">今日目的地</div><h1 id="draw-title">让城市<br>替你决定</h1></div><p class="lead">从杭州正在运营的地铁站中，随机抽一个陌生出口。无需计划，先出发。</p></div>
+        <div class="hero-side" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="b"></i></div>
+      </div>
+      <button class="draw-btn" id="drawBtn"><span>随机抽一站</span><span class="arrow">→</span></button>
+      <div class="mini-row">
+        <button class="mini-btn" id="filterBtn">线路筛选 · <span id="filterCount">12</span></button>
+        <button class="mini-btn active" id="repeatBtn">避免重复 · 开</button>
+      </div>
+      <div class="status-strip"><span id="poolStatus">全线网 · 载入中</span><span>数据核对 2026.08</span></div>
+    </section>
+
+    <section class="view" id="view-gallery" aria-labelledby="gallery-title">
+      <div class="section-head"><div><div class="kicker">探险展馆</div><h2 id="gallery-title">点亮杭州</h2></div><div class="count-box" id="galleryCount">0 / 0</div></div>
+      <div class="progress-frame" aria-label="总探索进度"><div class="progress-fill" id="galleryProgress"></div></div>
+      <div class="search-wrap"><label for="stationSearch">⌕</label><input id="stationSearch" type="search" autocomplete="off" placeholder="搜索去过的站，然后点亮"></div>
+      <div class="line-chips" id="galleryChips" aria-label="按线路筛选"></div>
+      <div class="line-progress-list" id="lineProgress"></div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="danger-zone"><button class="danger-btn" id="resetGallery">重置整个展馆</button></div>
+    </section>
+
+    <section class="view" id="view-history" aria-labelledby="history-title">
+      <div class="section-head"><div><div class="kicker">最近抽取</div><h2 id="history-title">出发记录</h2></div><div class="count-box" id="historyCount">0 / 10</div></div>
+      <div class="history-list" id="historyList"></div>
+      <div class="danger-zone"><button class="danger-btn" id="clearHistory">清空最近记录</button></div>
+    </section>
+  </main>
+  <nav class="bottom-nav" aria-label="主要导航">
+    <button class="nav-btn active" data-view="draw"><span class="nav-icon">●</span><span>抽一站</span></button>
+    <button class="nav-btn" data-view="gallery"><span class="nav-icon">■</span><span>展馆</span></button>
+    <button class="nav-btn" data-view="history"><span class="nav-icon">▤</span><span>记录</span></button>
+  </nav>
+</div>
+
+<div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultName">
+  <div class="sheet">
+    <div class="sheet-grid"><div class="r"></div><div class="b"></div><button class="sheet-close" data-close="resultModal" aria-label="关闭">×</button></div>
+    <div class="draw-animation" id="drawAnimation" aria-label="正在随机抽取"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="resultContent" hidden>
+      <div class="result-label">YOUR DESTINATION IS</div><div class="result-name" id="resultName"></div><div class="result-lines" id="resultLines"></div>
+      <div class="prompt-card" id="promptCard"></div>
+      <div class="action-stack"><button class="hard-btn primary" id="confirmResult">确定前往 · 点亮展馆</button><button class="hard-btn map" id="mapResult">在地图中打开 ↗</button><button class="hard-btn yellow" id="drawAgain">不合眼缘 · 再抽一次</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="filterModal" role="dialog" aria-modal="true" aria-labelledby="filterTitle">
+  <div class="sheet"><div class="sheet-grid"><div class="r"></div><div class="b"></div><button class="sheet-close" data-close="filterModal" aria-label="关闭">×</button></div>
+    <div class="kicker">抽取范围</div><h2 id="filterTitle">选择线路</h2><p class="lead">换乘站只进入一次奖池，每个车站的概率相同。</p>
+    <div class="filter-list" id="filterList"></div>
+    <div class="toggle-row"><span>优先抽取本轮未出现的车站</span><button class="switch on" id="repeatSwitch" aria-label="避免重复" aria-pressed="true"></button></div>
+    <button class="hard-btn primary" id="saveFilter" style="width:100%">应用筛选</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const LINES = {
+    '1':['湘湖','滨康路','西兴','滨和路','江陵路','近江','婺江路','城站','定安路','龙翔桥','凤起路','武林广场','西湖文化广场','打铁关','闸弄口','火车东站','彭埠','七堡','九和路','九堡','客运中心','下沙西','金沙湖','高沙路','文泽路','文海南路','云水','下沙江滨','杭州大会展中心','港城大道','南阳','向阳路','萧山国际机场'],
+    '2':['朝阳','曹家桥','潘水','人民路','杭发厂','人民广场','建设一路','建设三路','振宁路','飞虹路','盈丰路','钱江世纪城','钱江路','庆春广场','庆菱路','建国北路','中河北路','凤起路','武林门','沈塘桥','下宁桥','学院路','古翠路','丰潭路','文新','三坝','虾龙圩','三墩','墩祥街','金家渡','白洋','杜甫村','良渚'],
+    '3':['星桥','黄鹤山','华鹤街','丁桥','桃花湖公园','同协路','华丰路','汽轮广场','新天地街','善贤','大关','香积寺','潮王路','西湖文化广场','武林广场','武林门','黄龙洞','黄龙体育中心','古荡','古荡新村','古墩路','东岳','花坞','西溪湿地南','留下','屏峰','小和山','石马','洪园','联胜路','高教路','全丰','绿汀路','文一西路','龙舟北路','火车西站','吴山前村'],
+    '4':['池华街','金家渡','好运街','杭行路','储运路','平安桥','独城生态公园','吴家角港','桃源街','皋亭坝','新天地街','华中南路','笕桥老街','黎明','明石路','彭埠','火车东站','新风','新塘','景芳','钱江路','江锦路','市民中心','城星路','近江','甬江路','南星桥','复兴路','水澄桥','联庄','中医药大学','杨家墩','浦沿'],
+    '5':['南湖东','金星','绿汀路','葛巷','创景路','良睦路','杭师大仓前','永福','五常','蒋村','浙大紫金港','三坝','萍水街','和睦','大运河','拱宸桥东','善贤','西文街','东新园','杭氧','打铁关','宝善桥','建国北路','万安桥','城站','江城路','候潮门','南星桥','长河','聚才路','江晖路','滨康路','博奥路','金鸡路','人民广场','育才北路','通惠中路','火车南站','双桥','姑娘桥'],
+    '6':['枸桔弄','火车东站（东广场）','元宝塘','昙花庵路','三堡','亚运村','丰北','钱江世纪城','博览中心','奥体中心','星民','江陵路','江汉路','长河','建业路','诚业路','伟业路','中医药大学','西浦路','之江文化中心','枫桦西路','美院象山','霞鸣街','科海路','双浦','音乐学院','中村','野生动物园东','银湖','虎啸杏','受降','富阳客运中心','高桥','阳陂湖','公望街','桂花西路'],
+    '7':['吴山广场','江城路','莫邪塘','观音塘','市民中心','奥体中心','兴议','明星路','建设三路','新兴路','新汉路','新街','合欢路','盈中','坎山','新港','萧山国际机场','永盛路','新镇路','义蓬','塘新线','青六中路','启成路','江东二路'],
+    '8':['文海南路','工商大学云滨','桥头堡','河庄路','青西三路','青六中路','仓北村','冯娄村','新湾路'],
+    '9':['观音塘','新业路','钱江路','江河汇','三堡','御道','五堡','六堡','红普南路','九睦路','客运中心','乔司南','乔司','翁梅','临平南高铁站','南苑','临平','邱山大街','荷禹路','五洲路','龙安'],
+    '10':['逸盛路','金德路','杭行路','祥园路','渡驾桥','花园岗','和睦','北大桥','翠柏路','学院路','文三路','黄龙体育中心'],
+    '16':['绿汀路','凤新路','禹航路','中泰','南湖','南峰','青山湖科技城','八百里','青山湖','农林大学','临安广场','九州街'],
+    '19':['火车西站','创景路','海创园','荆长路','西溪湿地北','五联','文三路','沈塘桥','西湖文化广场','驿城路','火车东站（东广场）','御道','平澜路','耕文路','知行路','萧山国际机场','永盛路']
+  };
+  const LINE_KEYS = Object.keys(LINES);
+  const PROMPTS = [
+    '从一个没走过的出口出去，沿第一眼最顺眼的方向走二十分钟。',
+    '找到附近评分最高的小店，但不要看照片，直接进去。',
+    '拍下三种今天才注意到的颜色，组成你的城市色卡。',
+    '在附近找一条安静的小路，走到它自然结束为止。',
+    '买一杯没喝过的饮料，坐下来观察十分钟。',
+    '只允许转三次弯，看看最后会遇见什么。',
+    '找一处可以看见天空的地方，为今天留一张照片。',
+    '问自己：如果住在这里，周末会去哪儿？然后去那里。'
+  ];
+  const stationsMap = new Map();
+  LINE_KEYS.forEach(line => LINES[line].forEach(name => {
+    if (!stationsMap.has(name)) stationsMap.set(name,{name,lines:[]});
+    stationsMap.get(name).lines.push(line);
+  }));
+  const STATIONS = [...stationsMap.values()].sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));
+  const STORE = 'hz-metro-adventure-v1';
+  const defaultState = {visited:[],history:[],selectedLines:[...LINE_KEYS],avoidRepeat:true,bag:[]};
+  let state = loadState();
+  let currentStation = null;
+  let galleryLine = 'all';
+  let drawTimer = null;
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+
+  function loadState(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(STORE)||'{}');
+      return {...defaultState,...saved,
+        visited:Array.isArray(saved.visited)?saved.visited.filter(n=>stationsMap.has(n)):[],
+        history:Array.isArray(saved.history)?saved.history.filter(x=>x&&stationsMap.has(x.name)).slice(0,10):[],
+        selectedLines:Array.isArray(saved.selectedLines)&&saved.selectedLines.length?saved.selectedLines.filter(l=>LINE_KEYS.includes(l)):[...LINE_KEYS],
+        bag:Array.isArray(saved.bag)?saved.bag.filter(n=>stationsMap.has(n)):[]
+      };
+    }catch(e){return structuredClone(defaultState)}
+  }
+  function saveState(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){toast('浏览器未允许保存数据')}}
+  function pool(){return STATIONS.filter(s=>s.lines.some(l=>state.selectedLines.includes(l)))}
+  function lineLabel(line){return line+'号线'}
+  function lineBadges(station){return station.lines.map(l=>`<span class="line-badge">${lineLabel(l)}</span>`).join('')}
+  function escapeText(str){return String(str).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+  function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove('show'),1800)}
+  function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden'}
+  function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow=''}
+  function updateHome(){const p=pool();$('#filterCount').textContent=state.selectedLines.length;$('#repeatBtn').textContent=`避免重复 · ${state.avoidRepeat?'开':'关'}`;$('#repeatBtn').classList.toggle('active',state.avoidRepeat);$('#poolStatus').textContent=`${state.selectedLines.length===LINE_KEYS.length?'全线网':state.selectedLines.length+' 条线路'} · ${p.length} 个车站`;$('#repeatSwitch').classList.toggle('on',state.avoidRepeat);$('#repeatSwitch').setAttribute('aria-pressed',String(state.avoidRepeat))}
+  function drawStation(){
+    const available=pool(); if(!available.length){toast('请至少选择一条线路');return}
+    let candidates=available;
+    if(state.avoidRepeat){
+      const validNames=new Set(available.map(s=>s.name));state.bag=state.bag.filter(n=>validNames.has(n));
+      if(!state.bag.length)state.bag=available.map(s=>s.name);
+      const index=Math.floor(Math.random()*state.bag.length);const name=state.bag.splice(index,1)[0];currentStation=stationsMap.get(name);
+    }else currentStation=available[Math.floor(Math.random()*available.length)];
+    state.history.unshift({name:currentStation.name,time:Date.now()});state.history=state.history.slice(0,10);saveState();
+    openModal('resultModal');$('#resultContent').hidden=true;$('#drawAnimation').classList.add('play');
+    clearTimeout(drawTimer);drawTimer=setTimeout(showResult,720);
+  }
+  function showResult(){
+    if(!currentStation)return;$('#drawAnimation').classList.remove('play');$('#resultName').textContent=currentStation.name;$('#resultLines').innerHTML=lineBadges(currentStation);$('#promptCard').textContent='今日任务：'+PROMPTS[Math.floor(Math.random()*PROMPTS.length)];$('#resultContent').hidden=false;renderHistory();
+  }
+  function openMap(name){const q=encodeURIComponent(`杭州地铁 ${name}站`);window.location.href=`https://maps.apple.com/?q=${q}`}
+  function markVisited(name,source='manual'){
+    const i=state.visited.indexOf(name);
+    if(i>=0){
+      if(source==='result'){toast('这座站已经在展馆里了');return}
+      if(confirm(`要取消点亮“${name}”吗？`)){state.visited.splice(i,1);saveState();renderGallery();toast('已取消点亮')}
+    }else{state.visited.push(name);saveState();renderGallery();burst();toast(source==='result'?'已同步到探险展馆':'车站已点亮')}
+  }
+  function burst(){
+    const colors=['var(--red)','var(--blue)','var(--yellow)'];
+    for(let i=0;i<18;i++){const p=document.createElement('i');p.className='confetti';p.style.background=colors[i%3];p.style.setProperty('--x',`${(Math.random()-.5)*310}px`);p.style.setProperty('--y',`${(Math.random()-.35)*300}px`);p.style.setProperty('--r',`${Math.random()*520}deg`);document.body.appendChild(p);setTimeout(()=>p.remove(),850)}
+  }
+  function renderGallery(){
+    const visited=new Set(state.visited);const pct=STATIONS.length?visited.size/STATIONS.length*100:0;$('#galleryCount').textContent=`${visited.size} / ${STATIONS.length}`;$('#galleryProgress').style.width=pct+'%';
+    $('#galleryChips').innerHTML=[`<button class="chip ${galleryLine==='all'?'active':''}" data-gallery-line="all">全部</button>`,...LINE_KEYS.map(l=>`<button class="chip ${galleryLine===l?'active':''}" data-gallery-line="${l}">${lineLabel(l)}</button>`)].join('');
+    $('#lineProgress').innerHTML=LINE_KEYS.map(l=>{const total=LINES[l].length;const done=LINES[l].filter(n=>visited.has(n)).length;return `<div class="line-progress"><span>${lineLabel(l)}</span><div class="line-progress-track"><i style="width:${done/total*100}%"></i></div><span>${done}/${total}</span></div>`}).join('');
+    const query=$('#stationSearch').value.trim().toLocaleLowerCase('zh-CN');
+    const list=STATIONS.filter(s=>(galleryLine==='all'||s.lines.includes(galleryLine))&&(!query||s.name.toLocaleLowerCase('zh-CN').includes(query)));
+    $('#galleryGrid').innerHTML=list.length?list.map((s,i)=>`<button class="station-tile ${visited.has(s.name)?'visited':''}" data-station="${escapeText(s.name)}" aria-pressed="${visited.has(s.name)}"><span class="num">${String(i+1).padStart(2,'0')}</span><h3>${escapeText(s.name)}</h3><div class="line-badges">${lineBadges(s)}</div><div class="tile-action">${visited.has(s.name)?'已点亮 · 点击取消':'点击点亮'}</div></button>`).join(''):`<div class="empty">没有找到这个车站</div>`;
+  }
+  function renderHistory(){
+    $('#historyCount').textContent=`${state.history.length} / 10`;
+    if(!state.history.length){$('#historyList').innerHTML='<div class="history-empty"><strong>还没有出发</strong><p>完成一次随机抽取后，目的地会在这里保留。</p></div>';return}
+    $('#historyList').innerHTML=state.history.map((h,i)=>{const s=stationsMap.get(h.name);const d=new Date(h.time);const stamp=Number.isFinite(d.getTime())?new Intl.DateTimeFormat('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(d):'最近';return `<article class="history-item"><div class="history-index">${String(i+1).padStart(2,'0')}</div><div class="history-copy"><h3>${escapeText(h.name)}</h3><p>${s.lines.map(lineLabel).join(' · ')}　${stamp}</p></div><button class="map-small" data-map="${escapeText(h.name)}">地图 ↗</button></article>`}).join('')
+  }
+  function renderFilter(){
+    $('#filterList').innerHTML=LINE_KEYS.map(l=>`<button class="filter-option ${state.selectedLines.includes(l)?'selected':''}" data-filter-line="${l}"><span class="fake-check"></span><span>${lineLabel(l)}</span></button>`).join('')
+  }
+  function switchView(name){
+    $$('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${name}`));$$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='gallery')renderGallery();if(name==='history')renderHistory();
+  }
+
+  $('#drawBtn').addEventListener('click',drawStation);$('#drawAgain').addEventListener('click',drawStation);
+  $('#confirmResult').addEventListener('click',()=>{if(currentStation)markVisited(currentStation.name,'result')});
+  $('#mapResult').addEventListener('click',()=>currentStation&&openMap(currentStation.name));
+  $('#filterBtn').addEventListener('click',()=>{renderFilter();openModal('filterModal')});
+  $('#repeatBtn').addEventListener('click',()=>{state.avoidRepeat=!state.avoidRepeat;saveState();updateHome()});
+  $('#repeatSwitch').addEventListener('click',()=>{state.avoidRepeat=!state.avoidRepeat;saveState();updateHome()});
+  $('#filterList').addEventListener('click',e=>{const b=e.target.closest('[data-filter-line]');if(!b)return;const l=b.dataset.filterLine;const i=state.selectedLines.indexOf(l);if(i>=0){if(state.selectedLines.length===1){toast('至少保留一条线路');return}state.selectedLines.splice(i,1)}else state.selectedLines.push(l);renderFilter()});
+  $('#saveFilter').addEventListener('click',()=>{state.bag=[];saveState();updateHome();closeModal('filterModal');toast('抽取范围已更新')});
+  $('#stationSearch').addEventListener('input',renderGallery);
+  $('#galleryChips').addEventListener('click',e=>{const b=e.target.closest('[data-gallery-line]');if(!b)return;galleryLine=b.dataset.galleryLine;renderGallery()});
+  $('#galleryGrid').addEventListener('click',e=>{const b=e.target.closest('[data-station]');if(b)markVisited(b.dataset.station)});
+  $('#historyList').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(b)openMap(b.dataset.map)});
+  $('#resetGallery').addEventListener('click',()=>{if(state.visited.length&&confirm('确定清空所有已点亮车站吗？此操作无法撤销。')){state.visited=[];saveState();renderGallery();toast('展馆已重置')}});
+  $('#clearHistory').addEventListener('click',()=>{if(state.history.length&&confirm('确定清空最近抽取记录吗？')){state.history=[];saveState();renderHistory();toast('记录已清空')}});
+  $$('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+  $$('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
+  $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.modal.open').forEach(m=>closeModal(m.id))});
+  updateHome();renderGallery();renderHistory();
+})();
+</script>
+</body>
+</html>
